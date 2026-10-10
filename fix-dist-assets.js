@@ -2,11 +2,8 @@
 //   node fix-dist-assets.js
 //
 // Why: Vercel silently excludes any folder literally named "node_modules"
-// from deployment, even if it's tracked in git and contains real assets
-// (like fonts Expo bundles from @expo-google-fonts). This script renames
-// every such folder inside dist/ to "vendor_assets" and rewrites all
-// references to "node_modules" inside the built JS/HTML files so the
-// paths still match.
+// from deployment. This script renames every such folder inside dist/
+// to "vendor_assets" and rewrites all references in the built files.
 
 const fs = require('fs');
 const path = require('path');
@@ -14,6 +11,22 @@ const path = require('path');
 const ROOT = path.join(__dirname, 'dist');
 const OLD_NAME = 'node_modules';
 const NEW_NAME = 'vendor_assets';
+
+// Tries a normal rename first. If Windows refuses (EPERM/EBUSY/EACCES),
+// it copies the folder to the new name and deletes the old one instead.
+function safeRename(from, to) {
+    try {
+        fs.renameSync(from, to);
+    } catch (e) {
+        if (e.code === 'EPERM' || e.code === 'EBUSY' || e.code === 'EACCES') {
+            console.log(`Rename blocked, copying instead: ${from}`);
+            fs.cpSync(from, to, { recursive: true });
+            fs.rmSync(from, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+        } else {
+            throw e;
+        }
+    }
+}
 
 function renameNodeModulesDirs(dir) {
     if (!fs.existsSync(dir)) return;
@@ -23,7 +36,7 @@ function renameNodeModulesDirs(dir) {
         if (entry.isDirectory()) {
             if (entry.name === OLD_NAME) {
                 const newPath = path.join(dir, NEW_NAME);
-                fs.renameSync(fullPath, newPath);
+                safeRename(fullPath, newPath);
                 console.log(`Renamed: ${fullPath} -> ${newPath}`);
                 renameNodeModulesDirs(newPath);
             } else {
