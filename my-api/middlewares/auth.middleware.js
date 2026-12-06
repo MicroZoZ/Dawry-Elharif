@@ -16,7 +16,7 @@ const authMiddleWare = async(req , res , next) => {
     try{
         const token = req.headers.authorization?.split(" ")[1]
         if (!token) return res.json({success: false,message:"invalid token"})
-        const decode = jwt.verify(token,process.env.SECRET)
+        const decode = jwt.verify(token,"goudayoushi")
         const user = await User.findById(decode.id)
         if(!user){ return res.status(401).json({message:"insufficent role please log out and log in again"})}
         if(!(user.role === decode.role)){return res.status(401).json({message:"insufficent role please log out and log in again"})}
