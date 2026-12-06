@@ -29,9 +29,6 @@ app.use(cors({
 app.use(authMiddleWare)
 app.use(morgan("tiny"))
 app.use(express.json())
-app.get(`${api}/studyYear`,envs,(req,res)={
-    return res.send(connectiostring)
-})
 app.use(`${api}/studyYear`,admin,studyYearRouter)
 app.use(`${api}/admin`,adminRouter)
 app.use(`${api}/auth`,userRouter)
