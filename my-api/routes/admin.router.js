@@ -5,6 +5,7 @@ const generatetoken = require("../helpers/jwt")
 const {admin,superAdmin} = require("../middlewares/roleAuth") 
 const {handleValidationErors,changePasswordValidator,changeRole} = require("../validators/user.validator")
 require("dotenv").config()
+dotenv.config()
 const api = process.env.API
 const port = process.env.PORT
 const secret = process.env.SECRET
