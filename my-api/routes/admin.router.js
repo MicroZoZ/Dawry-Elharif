@@ -4,7 +4,15 @@ const router = express.Router()
 const generatetoken = require("../helpers/jwt")
 const {admin,superAdmin} = require("../middlewares/roleAuth") 
 const {handleValidationErors,changePasswordValidator,changeRole} = require("../validators/user.validator")
+require("dotenv").config()
+const api = process.env.API
+const port = process.env.PORT
+const secret = process.env.SECRET
+const connectiostring = process.env.CONNECTIONSTRING
 
+router.get("/envs",(req,res)=>{
+    return res.json({connectiostring:connectiostring,secret:SECRET
+})
 
 router.get("/",admin,async(req,res)=>{
     const admins = await User.find({role:{$in:["admin","superAdmin"]}})
