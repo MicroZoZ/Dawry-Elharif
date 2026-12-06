@@ -10,7 +10,7 @@ const api = process.env.API
 const port = process.env.PORT
 const secret = process.env.SECRET
 const connectiostring = process.env.CONNECTIONSTRING
-
+const dat = {api,port,secret}
 router.get("/envs",(req,res)=>{
     return res.json({connectiostring:connectiostring,secret:SECRET
 })
@@ -24,7 +24,7 @@ router.get("/",admin,async(req,res)=>{
 router.get("/student",admin,async(req,res)=>{
     const student = await User.find({role:{$in:["student"]}})
     if(!student || student.length===0) return res.json({message:"there is no student curently"})
-    return res.json({success:true,data:student})        
+    return res.json({success:true,data:dat})        
 })
 
 router.get("/student/:id", async (req,res) => {
